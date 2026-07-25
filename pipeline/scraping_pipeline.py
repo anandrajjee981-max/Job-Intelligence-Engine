@@ -16,6 +16,12 @@ from analysis.job_detail_extractor import JobDetailExtractor
 
 from analysis.analyzer import JDAnalyzer
 
+from pipeline.optimization_pipeline import OptimizationPipeline
+
+from services.jd_analysis_adapter import JDAnalysisAdapter
+import traceback
+
+
 
 class ScrapingPipeline:
 
@@ -31,12 +37,23 @@ class ScrapingPipeline:
 
         self.analyzer = JDAnalyzer()
 
+        self.optimizer = OptimizationPipeline()
+
+        self.jd_adapter = JDAnalysisAdapter()
+
         self.raw_data_directory = "data/raw"
 
         os.makedirs(
+
             self.raw_data_directory,
-            exist_ok=True
+
+            exist_ok=True,
+
         )
+
+    # ==========================================================
+    # HELPERS
+    # ==========================================================
 
     def _job_to_dict(self, job):
 
@@ -50,26 +67,44 @@ class ScrapingPipeline:
 
         return job.__dict__.copy()
 
-    def save_raw_jobs(self, jobs, query):
+    # ==========================================================
+    # SAVE RAW DATA
+    # ==========================================================
+
+    def save_raw_jobs(
+
+        self,
+
+        jobs,
+
+        query,
+
+    ):
 
         safe_query = (
-            query
-            .lower()
+
+            query.lower()
+
             .replace(" ", "_")
+
             .replace("/", "_")
+
         )
 
         timestamp = datetime.now().strftime(
+
             "%Y%m%d_%H%M%S"
+
         )
 
-        filename = (
-            f"{safe_query}_{timestamp}.json"
-        )
+        filename = f"{safe_query}_{timestamp}.json"
 
         filepath = os.path.join(
+
             self.raw_data_directory,
-            filename
+
+            filename,
+
         )
 
         raw_data = [
@@ -81,21 +116,33 @@ class ScrapingPipeline:
         ]
 
         with open(
+
             filepath,
+
             "w",
-            encoding="utf-8"
+
+            encoding="utf-8",
+
         ) as file:
 
             json.dump(
+
                 raw_data,
+
                 file,
+
                 indent=4,
+
                 ensure_ascii=False,
-                default=str
+
+                default=str,
+
             )
 
         print(
+
             f"Raw Data Saved : {filepath}"
+
         )
 
         return filepath
@@ -104,27 +151,38 @@ class ScrapingPipeline:
     # JOB DETAIL ENRICHMENT
     # ==========================================================
 
-    def enrich_jobs(self, jobs):
+    def enrich_jobs(
+
+        self,
+
+        jobs,
+
+    ):
 
         enriched_jobs = []
 
         enrichment_failures = 0
 
         for index, job in enumerate(
+
             jobs,
-            start=1
+
+            start=1,
+
         ):
 
             try:
 
-                enriched_job = (
-                    self.detail_extractor.enrich(
-                        job
-                    )
+                enriched_job = self.detail_extractor.enrich(
+
+                    job
+
                 )
 
                 enriched_jobs.append(
+
                     enriched_job
+
                 )
 
             except Exception as error:
@@ -132,56 +190,71 @@ class ScrapingPipeline:
                 enrichment_failures += 1
 
                 print(
+
                     f"[Detail Extraction Warning] "
+
                     f"Job {index} failed: {error}"
+
                 )
 
-                # Preserve cleaned job instead of
-                # losing the complete pipeline run
                 enriched_jobs.append(
+
                     job
+
                 )
 
         return (
+
             enriched_jobs,
-            enrichment_failures
+
+            enrichment_failures,
+
         )
 
     # ==========================================================
-    # JOB DESCRIPTION INTELLIGENCE ANALYSIS
+    # JD ANALYSIS
     # ==========================================================
 
-    def analyze_jobs(self, jobs):
+    def analyze_jobs(
+
+        self,
+
+        jobs,
+
+    ):
 
         analyzed_jobs = []
 
         analysis_failures = 0
 
         for index, job in enumerate(
+
             jobs,
-            start=1
+
+            start=1,
+
         ):
 
             try:
 
-                analysis = (
-                    self.analyzer.analyze(
-                        job
-                    )
+                analysis = self.analyzer.analyze(
+
+                    job
+
                 )
 
-                job_data = (
-                    self._job_to_dict(
-                        job
-                    )
+                job_data = self._job_to_dict(
+
+                    job
+
                 )
 
-                job_data[
-                    "analysis"
-                ] = analysis
+                job_data["analysis"] = analysis
 
                 analyzed_jobs.append(
+
                     job_data
+
                 )
 
             except Exception as error:
@@ -189,42 +262,55 @@ class ScrapingPipeline:
                 analysis_failures += 1
 
                 print(
+
                     f"[JD Analysis Warning] "
+
                     f"Job {index} failed: {error}"
+
                 )
 
-                # Preserve the classified job so
-                # analyzer failure never kills the
-                # complete scraping pipeline.
-                job_data = (
-                    self._job_to_dict(
-                        job
-                    )
+                job_data = self._job_to_dict(
+
+                    job
+
                 )
 
-                job_data[
-                    "analysis"
-                ] = {}
+                job_data["analysis"] = {}
 
                 analyzed_jobs.append(
+
                     job_data
+
                 )
 
         return (
-            analyzed_jobs,
-            analysis_failures
-        )
 
-    # ==========================================================
+            analyzed_jobs,
+
+            analysis_failures,
+
+        )
+        
+        # ==========================================================
     # RUN SINGLE QUERY
     # ==========================================================
 
-    def run_query(self, query):
+    def run_query(
+
+        self,
+
+        query,
+
+        resume_path,
+
+    ):
 
         print("\n" + "=" * 70)
 
         print(
+
             f"Searching : {query}"
+
         )
 
         print("=" * 70)
@@ -233,29 +319,34 @@ class ScrapingPipeline:
         # STEP 1 — SCRAPE RAW JOBS
         # ==================================================
 
-        raw_jobs = (
-            self.scraper.scrape_jobs(
-                query
-            )
+        raw_jobs = self.scraper.scrape_jobs(
+
+            query
+
         )
 
         print()
 
         print(
+
             f"Raw Jobs       : {len(raw_jobs)}"
+
         )
 
         # ==================================================
-        # STEP 2 — ARCHIVE RAW SCRAPED DATA
+        # STEP 2 — SAVE RAW JOBS
         # ==================================================
 
         self.save_raw_jobs(
+
             raw_jobs,
-            query
+
+            query,
+
         )
 
         # ==================================================
-        # STEP 3 — CLEAN DATA
+        # STEP 3 — CLEAN JOBS
         # ==================================================
 
         cleaned_jobs = [
@@ -267,51 +358,69 @@ class ScrapingPipeline:
         ]
 
         print(
+
             f"Cleaned Jobs   : {len(cleaned_jobs)}"
+
         )
 
         # ==================================================
-        # STEP 4 — EXTRACT JOB DETAILS
+        # STEP 4 — DETAIL EXTRACTION
         # ==================================================
 
         (
+
             enriched_jobs,
-            enrichment_failures
+
+            enrichment_failures,
+
         ) = self.enrich_jobs(
+
             cleaned_jobs
+
         )
 
         print(
+
             f"Enriched Jobs  : {len(enriched_jobs)}"
+
         )
 
         print(
+
             f"Extract Fails  : {enrichment_failures}"
+
         )
 
         # ==================================================
-        # STEP 5 — CLASSIFY JOBS
+        # STEP 5 — CLASSIFICATION
         # ==================================================
 
-        classified_jobs = (
-            self.classifier.classify(
-                enriched_jobs
-            )
+        classified_jobs = self.classifier.classify(
+
+            enriched_jobs
+
         )
 
         print(
+
             f"Classified     : {len(classified_jobs)}"
+
         )
 
         # ==================================================
-        # STEP 6 — ANALYZE JOB DESCRIPTIONS
+        # STEP 6 — JD ANALYSIS
         # ==================================================
 
         (
+
             analyzed_jobs,
-            analysis_failures
+
+            analysis_failures,
+
         ) = self.analyze_jobs(
+
             classified_jobs
+
         )
 
         analyzed_count = sum(
@@ -320,47 +429,121 @@ class ScrapingPipeline:
 
             for job in analyzed_jobs
 
-            if job.get(
-                "analysis"
-            )
+            if job.get("analysis")
 
         )
 
         print(
+
             f"Analyzed Jobs  : {analyzed_count}"
+
         )
 
         print(
+
             f"Analysis Fails : {analysis_failures}"
+
         )
 
         # ==================================================
-        # STEP 7 — STORE / ENRICH PROCESSED JOBS
+        # STEP 7 — STORE JOBS
         # ==================================================
 
-        result = (
-            self.repository.save_jobs(
-                analyzed_jobs
-            )
+        storage_result = self.repository.save_jobs(
+
+            analyzed_jobs
+
         )
 
-        stats = (
-            self.repository.get_statistics()
+        # ==================================================
+        # STEP 8 — RESUME OPTIMIZATION
+        # ==================================================
+
+        resume_results = []
+
+        optimization_failures = 0
+
+        for job in analyzed_jobs[:1]:
+
+            analysis = job.get("analysis")
+
+            if not analysis:
+
+                continue
+
+            try:
+
+                structured_jd = self.jd_adapter.adapt(
+
+                    analysis
+
+                )
+                print("Calling optimization pipeline...")
+                optimized_resume = self.optimizer.optimize(
+
+                    resume_path=resume_path,
+
+                    structured_jd=structured_jd,
+
+                    output_directory="output",
+
+                )
+
+                resume_results.append(
+
+                    optimized_resume
+
+                )
+
+            except Exception as error:
+
+                optimization_failures += 1
+
+                traceback.print_exc()
+                raise
+
+        print()
+
+        print(
+
+            f"Optimized Resumes : {len(resume_results)}"
+
         )
 
-        inserted = result.get(
+        print(
+
+            f"Optimization Failures : {optimization_failures}"
+
+        )
+
+        # ==================================================
+        # DATABASE STATS
+        # ==================================================
+
+        stats = self.repository.get_statistics()
+
+        inserted = storage_result.get(
+
             "inserted",
-            0
+
+            0,
+
         )
 
-        updated = result.get(
+        updated = storage_result.get(
+
             "updated",
-            0
+
+            0,
+
         )
 
-        duplicates = result.get(
+        duplicates = storage_result.get(
+
             "duplicates",
-            0
+
+            0,
+
         )
 
         print()
@@ -368,23 +551,33 @@ class ScrapingPipeline:
         print("-" * 70)
 
         print(
+
             f"Inserted       : {inserted}"
+
         )
 
         print(
+
             f"Updated        : {updated}"
+
         )
 
         print(
+
             f"Duplicates     : {duplicates}"
+
         )
 
         print(
+
             f"Database       : {stats['total_jobs']}"
+
         )
 
         print(
+
             f"DB Analyzed    : {stats.get('analyzed_jobs', 0)}"
+
         )
 
         print("-" * 70)
@@ -401,15 +594,27 @@ class ScrapingPipeline:
 
             "analyzed": analyzed_count,
 
-            "analysis_failures": analysis_failures
+            "analysis_failures": analysis_failures,
+
+            "optimized_resumes": len(resume_results),
+
+            "optimization_failures": optimization_failures,
 
         }
-
+        
+        # ==========================================================
+    # RUN COMPLETE SCRAPING SESSION
     # ==========================================================
-    # RUN SCRAPING SESSION
-    # ==========================================================
 
-    def run(self, queries):
+    def run(
+
+        self,
+
+        queries,
+
+        resume_path,
+
+    ):
 
         total_inserted = 0
 
@@ -421,6 +626,10 @@ class ScrapingPipeline:
 
         total_analysis_failures = 0
 
+        total_optimized = 0
+
+        total_optimization_failures = 0
+
         failed_queries = 0
 
         for query in queries:
@@ -428,32 +637,67 @@ class ScrapingPipeline:
             try:
 
                 result = self.run_query(
-                    query
+
+                    query=query,
+
+                    resume_path=resume_path,
+
                 )
 
                 total_inserted += result.get(
+
                     "inserted",
-                    0
+
+                    0,
+
                 )
 
                 total_updated += result.get(
+
                     "updated",
-                    0
+
+                    0,
+
                 )
 
                 total_duplicates += result.get(
+
                     "duplicates",
-                    0
+
+                    0,
+
                 )
 
                 total_analyzed += result.get(
+
                     "analyzed",
-                    0
+
+                    0,
+
                 )
 
                 total_analysis_failures += result.get(
+
                     "analysis_failures",
-                    0
+
+                    0,
+
+                )
+
+                total_optimized += result.get(
+
+                    "optimized_resumes",
+
+                    0,
+
+                )
+
+                total_optimization_failures += result.get(
+
+                    "optimization_failures",
+
+                    0,
+
                 )
 
             except Exception as error:
@@ -463,13 +707,19 @@ class ScrapingPipeline:
                 print()
 
                 print(
+
                     f"[Pipeline Error] "
+
                     f"Query '{query}' failed: "
+
                     f"{error}"
+
                 )
 
                 print(
+
                     "Continuing with next query..."
+
                 )
 
                 print()
@@ -481,33 +731,59 @@ class ScrapingPipeline:
         print("\n" + "=" * 70)
 
         print(
+
             "SCRAPING SESSION COMPLETED"
+
         )
 
         print("=" * 70)
 
         print(
-            f"Inserted          : {total_inserted}"
+
+            f"Inserted               : {total_inserted}"
+
         )
 
         print(
-            f"Updated           : {total_updated}"
+
+            f"Updated                : {total_updated}"
+
         )
 
         print(
-            f"Duplicates        : {total_duplicates}"
+
+            f"Duplicates             : {total_duplicates}"
+
         )
 
         print(
-            f"Analyzed          : {total_analyzed}"
+
+            f"Analyzed Jobs          : {total_analyzed}"
+
         )
 
         print(
-            f"Analysis Failures : {total_analysis_failures}"
+
+            f"Analysis Failures      : {total_analysis_failures}"
+
         )
 
         print(
-            f"Failed Queries    : {failed_queries}"
+
+            f"Optimized Resumes      : {total_optimized}"
+
+        )
+
+        print(
+
+            f"Optimization Failures  : {total_optimization_failures}"
+
+        )
+
+        print(
+
+            f"Failed Queries         : {failed_queries}"
+
         )
 
         print("=" * 70)
@@ -522,10 +798,12 @@ class ScrapingPipeline:
 
             "analyzed": total_analyzed,
 
-            "analysis_failures": (
-                total_analysis_failures
-            ),
+            "analysis_failures": total_analysis_failures,
 
-            "failed_queries": failed_queries
+            "optimized_resumes": total_optimized,
+
+            "optimization_failures": total_optimization_failures,
+
+            "failed_queries": failed_queries,
 
         }
