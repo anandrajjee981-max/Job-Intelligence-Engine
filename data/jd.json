@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Backend Developer Intern",
+    "company": "PearlThought Technologies",
+    "location": "Remote",
+    "description": "We are hiring a Backend Developer Intern with hands-on experience in NestJS, Node.js, TypeScript, and PostgreSQL. Knowledge of JWT authentication, DTOs, and REST API design is a plus. Remote-friendly, 3-month trial period. Contact hr@pearlthought.com",
+    "source": "linkedin",
+    "url": "https://example.com/job/101",
+    "posted_date": "2026-07-20",
+    "role_predictions": [],
+    "extracted_skills": [],
+    "relevance_scores": {}
+  },
+  {
+    "title": "Full Stack Developer (MERN)",
+    "company": "Codeverse Labs",
+    "location": "Bengaluru, India",
+    "description": "Looking for a Full Stack Developer skilled in React, Node.js, Express, MongoDB, and Redux. Experience with Socket.io and Tailwind CSS is a bonus. Fresh graduates welcome. Send resumes to careers@codeverselabs.io",
+    "source": "indeed",
+    "url": "https://example.com/job/102",
+    "posted_date": "2026-07-18",
+    "role_predictions": [],
+    "extracted_skills": [],
+    "relevance_scores": {}
+  },
+  {
+    "title": "AI/ML Intern - Python",
+    "company": "NeuraStack AI",
+    "location": "Remote",
+    "description": "Hiring an AI/ML Intern with Python, Pydantic, and experience integrating LLM APIs like Gemini or OpenAI. Familiarity with FastAPI and vector databases preferred. Apply with your GitHub profile to talent@neurastack.ai",
+    "source": "greenhouse",
+    "url": "https://example.com/job/103",
+    "posted_date": "2026-07-22",
+    "role_predictions": [],
+    "extracted_skills": [],
+    "relevance_scores": {}
+  },
+  {
+    "title": "Frontend Engineer",
+    "company": "Wellfound Startups Collective",
+    "location": "Remote",
+    "description": "We need a Frontend Engineer proficient in React, TypeScript, GSAP animations, and modern CSS. Portfolio and GitHub link required. Reach out to jobs@wsc-hiring.com",
+    "source": "hays",
+    "url": "https://example.com/job/104",
+    "posted_date": "2026-07-15",
+    "role_predictions": [],
+    "extracted_skills": [],
+    "relevance_scores": {}
+  }
+]
