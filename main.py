@@ -1,6 +1,17 @@
 import json
 import sys
+import sys
+from pathlib import Path
 
+# Add project root directory to Python path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import json
+from preprocessing.cleaner import clean_job
+from preprocessing.deduplicator import remove_duplicates
+from taxonomy.role_manager import RoleManager
+from filtering.keyword_filter import keyword_filter
+from filtering.scorer import relevance_score
 from preprocessing.cleaner import clean_job
 from preprocessing.deduplicator import remove_duplicates
 from taxonomy.role_manager import RoleManager
