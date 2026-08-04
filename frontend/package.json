@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "xcopy /Y ..\\data\\filtered_jobs.json src\\data\\ && vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
