@@ -16,7 +16,7 @@ from analysis.job_detail_extractor import JobDetailExtractor
 
 from analysis.analyzer import JDAnalyzer
 
-from pipeline.optimization_pipeline import OptimizationPipeline
+from pipeline.recruitment_pipeline import RecruitmentPipeline
 
 from services.jd_analysis_adapter import JDAnalysisAdapter
 import traceback
@@ -37,7 +37,7 @@ class ScrapingPipeline:
 
         self.analyzer = JDAnalyzer()
 
-        self.optimizer = OptimizationPipeline()
+        self.recruitment_pipeline = RecruitmentPipeline()
 
         self.jd_adapter = JDAnalysisAdapter()
 
@@ -478,20 +478,21 @@ class ScrapingPipeline:
                     analysis
 
                 )
-                print("Calling optimization pipeline...")
-                optimized_resume = self.optimizer.optimize(
+                print("Calling recruitment pipeline...")
+                pipeline_context = self.recruitment_pipeline.run(
 
                     resume_path=resume_path,
 
-                    structured_jd=structured_jd,
+                    job_description=structured_jd,
 
                     output_directory="output",
+                    raw_job=job,
 
                 )
 
                 resume_results.append(
 
-                    optimized_resume
+                    pipeline_context
 
                 )
 

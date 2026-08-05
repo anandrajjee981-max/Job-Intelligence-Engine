@@ -77,4 +77,8 @@ class CandidateCard(BaseModel):
         cleaned = [s.strip() for s in v if s and s.strip()]
         if len(cleaned) != 5:
             raise ValueError(f"Expected exactly 5 strengths, got {len(cleaned)}")
+<<<<<<< HEAD
         return cleaned
+=======
+        return cleaned
+>>>>>>> 07af0d3 (feat: complete recruitment pipeline orchestration and resume integration)
