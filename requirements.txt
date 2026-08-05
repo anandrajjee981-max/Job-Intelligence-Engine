@@ -6,6 +6,12 @@ pandas
 google-genai
 Jinja2
 pdfplumber
-python-docx
 python-docx>=1.1.2
 reportlab>=4.2.2
+pytest
+mistralai
+python-dotenv
+resend
+beautifulsoup4
+requests
+pymongo

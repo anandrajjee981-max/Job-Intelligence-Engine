@@ -1,0 +1,75 @@
+[
+  {
+    "title": "Backend Developer Intern",
+    "company": "PearlThought Technologies",
+    "url": "https://example.com/job/101",
+    "recruiter_email": "hr@pearlthought.com",
+    "matched_skills": [
+      "node.js",
+      "typescript"
+    ],
+    "missing_skills": [
+      "dtos",
+      "jwt authentication",
+      "nestjs",
+      "postgresql",
+      "rest api design"
+    ],
+    "match_score": 28.57,
+    "verdict": "Not a Fit"
+  },
+  {
+    "title": "Full Stack Developer (MERN)",
+    "company": "Codeverse Labs",
+    "url": "https://example.com/job/102",
+    "recruiter_email": "careers@codeverselabs.io",
+    "matched_skills": [
+      "node.js"
+    ],
+    "missing_skills": [
+      "express",
+      "mongodb",
+      "react",
+      "redux",
+      "socket.io",
+      "tailwind css"
+    ],
+    "match_score": 14.29,
+    "verdict": "Not a Fit"
+  },
+  {
+    "title": "AI/ML Intern - Python",
+    "company": "NeuraStack AI",
+    "url": "https://example.com/job/103",
+    "recruiter_email": "talent@neurastack.ai",
+    "matched_skills": [
+      "python",
+      "vector databases"
+    ],
+    "missing_skills": [
+      "fastapi",
+      "gemini",
+      "llm apis",
+      "openai",
+      "pydantic"
+    ],
+    "match_score": 28.57,
+    "verdict": "Not a Fit"
+  },
+  {
+    "title": "Frontend Engineer",
+    "company": "Wellfound Startups Collective",
+    "url": "https://example.com/job/104",
+    "recruiter_email": "jobs@wsc-hiring.com",
+    "matched_skills": [
+      "typescript"
+    ],
+    "missing_skills": [
+      "gsap animations",
+      "modern css",
+      "react"
+    ],
+    "match_score": 25.0,
+    "verdict": "Not a Fit"
+  }
+]
