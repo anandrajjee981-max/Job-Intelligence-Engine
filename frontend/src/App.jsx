@@ -1,22 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Sidebar from './components/common/Sidebar';
 import Navbar from './components/common/Navbar';
 import Dashboard from './components/dashboard/Dashboard';
+import JobsPage from './components/jobs/JobsPage';
 
 export default function App() {
+  // 1. Declare state to keep track of active page ('dashboard' or 'jobs')
+  const [activePage, setActivePage] = useState('dashboard');
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
-      {/* Fixed Sidebar */}
-      <Sidebar />
+      {/* 2. Pass activePage and setActivePage as props into Sidebar */}
+      <Sidebar activePage={activePage} setActivePage={setActivePage} />
 
       {/* Main Wrapper */}
       <div className="pl-64">
         {/* Fixed Top Navbar */}
         <Navbar />
 
-        {/* Dynamic Page Content */}
+        {/* 3. Conditionally render JobsPage or Dashboard depending on state */}
         <main className="pt-20 px-8 pb-12">
-          <Dashboard />
+          {activePage === 'jobs' ? <JobsPage /> : <Dashboard />}
         </main>
       </div>
     </div>

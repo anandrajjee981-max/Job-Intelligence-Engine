@@ -10,16 +10,16 @@ import {
 } from 'lucide-react';
 
 const navigation = [
-  { name: 'Dashboard', icon: LayoutDashboard, active: true },
-  { name: 'Jobs', icon: Briefcase, active: false },
-  { name: 'AI Intelligence', icon: Sparkles, active: false },
-  { name: 'Resume Studio', icon: FileText, active: false },
-  { name: 'AI Chatbot', icon: MessageSquare, active: false },
-  { name: 'Recruiters & Outreach', icon: Users, active: false },
-  { name: 'Applications & Analytics', icon: BarChart3, active: false },
+  { name: 'Dashboard', id: 'dashboard', icon: LayoutDashboard },
+  { name: 'Jobs', id: 'jobs', icon: Briefcase },
+  { name: 'AI Intelligence', id: 'ai-intelligence', icon: Sparkles },
+  { name: 'Resume Studio', id: 'resume-studio', icon: FileText },
+  { name: 'AI Chatbot', id: 'ai-chatbot', icon: MessageSquare },
+  { name: 'Recruiters & Outreach', id: 'recruiters', icon: Users },
+  { name: 'Applications & Analytics', id: 'analytics', icon: BarChart3 },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ activePage, setActivePage }) {
   return (
     <aside className="w-64 bg-slate-900 text-slate-100 flex flex-col h-screen fixed left-0 top-0 z-30 border-r border-slate-800">
       <div className="p-6 border-b border-slate-800">
@@ -32,11 +32,14 @@ export default function Sidebar() {
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {navigation.map((item) => {
           const Icon = item.icon;
+          const isActive = activePage === item.id;
+
           return (
             <button
-              key={item.name}
+              key={item.id}
+              onClick={() => setActivePage && setActivePage(item.id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                item.active
+                isActive
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
